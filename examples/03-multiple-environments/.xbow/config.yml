@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/xbow-engineering/xbow-actions/v0.1/src/schemas/config.v1.schema.json
+version: 1
+organizationId: 00000000-0000-0000-0000-000000000000
+
+# Defaults for every asset below.
+# Only re-run the asset checks when something changed (the default, always, re-runs them every time).
+preflight: auto
+assessment:
+  attackCredits: 120
+  impactDemonstration: moderate
+
+assets:
+  # The key ("staging", "prod") is only used to select the asset. The XBOW asset name defaults to the
+  # start URL's domain; set name to override it.
+  staging:
+    sku: standard-sku
+    startUrl: https://staging.example.com
+    credentials:
+      - name: Tester
+        type: username-password
+        username: tester@example.com
+        password: ${STAGING_TESTER_PASSWORD}
+
+  prod:
+    name: example.com production
+    sku: standard-sku
+    startUrl: https://www.example.com
+    maxRequestsPerSecond: 5
+    dnsBoundaryRules:
+      - { filter: payments.example.com, action: deny }
+    assessment:
+      # Fewer credits and no escalation against production.
+      attackCredits: 60
+      impactDemonstration: "off"

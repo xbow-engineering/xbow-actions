@@ -1,0 +1,88 @@
+name: "XBOW Assess"
+description: "Create or update an XBOW asset, wait for its checks to pass, and start an assessment"
+author: "XBOW"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  api-key:
+    description: "XBOW API key (from a secret). Never accepted in the config file."
+    required: true
+  base-url:
+    description: "XBOW API base URL. Leave it at the default to use baseUrl from the config file, if set."
+    required: false
+    default: "https://console.xbow.com"
+  org-id:
+    description: "XBOW organization ID. Required unless organizationId is set in the config file."
+    required: false
+  config:
+    description: 'Config file path, inline YAML, or "none". Defaults to .xbow/config.yml (or .yaml) when present.'
+    required: false
+  asset:
+    description: "XBOW asset ID, asset name, or the key of an entry under `assets:` in the config file. Defaults to the config file's asset (or its only entry under `assets:`), or a name from the start URL's domain."
+    required: false
+  create-if-missing:
+    description: "Create the asset when no asset with this name exists (default false)"
+    required: false
+    default: "false"
+  sku:
+    description: "Asset SKU when creating an asset (default standard-sku). Config key: sku"
+    required: false
+  start-url:
+    description: |
+      Line 1 is the start URL. Every line (URL, hostname or glob such as *.example.com) is added to the
+      scope as a DNS allow-attack rule. Required when creating an asset. Config key: startUrl
+    required: false
+  preflight:
+    description: "When to run the asset checks before starting: always (default), auto (only if the asset changed or a check isn't valid) or never. Waits up to preflightTimeout minutes in the config file (default 20). Config key: preflight"
+    required: false
+  start:
+    description: "Start an assessment. false runs preflight only, and nothing is uploaded."
+    required: false
+    default: "true"
+  on-existing:
+    description: "When an assessment is already running on the asset: skip, fail, or cancel"
+    required: false
+  attack-credits:
+    description: "Attack credits for the assessment (default 120)"
+    required: false
+  impact-demonstration:
+    description: "off, moderate or deep (default off)"
+    required: false
+  repository-upload:
+    description: "Upload the source committed at HEAD and attach it to the assessment: true or false. Required unless repository.upload is set in the config file. Reuses an upload XBOW already has for the commit."
+    required: true
+  repository-path:
+    description: "Upload only this folder (for example services/api). Default: the whole repository. Config key: repository.path"
+    required: false
+  repositories-keep:
+    description: "How many of this repository's uploads to keep in XBOW, including the one in use (default 1). Config key: repository.keep"
+    required: false
+  wait:
+    description: "Wait for the assessment to finish (default false), up to assessment.waitTimeout minutes in the config file (default 60). Config key: assessment.wait"
+    required: false
+
+outputs:
+  asset-id:
+    description: "ID of the asset"
+  asset-locked:
+    description: "true when the asset has an ongoing or completed assessment (its config can no longer change)"
+  assessment-id:
+    description: "ID of the started (or already running) assessment"
+  assessment-status:
+    description: "Assessment state"
+  findings-count:
+    description: "Number of findings (only with wait)"
+  skipped:
+    description: "true when no assessment was started because one is already running"
+  config-changed:
+    description: "true when the asset config or credentials were updated"
+  preflight-status:
+    description: "passed, failed or skipped"
+  preflight-checks:
+    description: "Asset checks as JSON"
+
+runs:
+  using: "node24"
+  main: "index.js"

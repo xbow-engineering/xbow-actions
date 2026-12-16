@@ -1,0 +1,32 @@
+name: XBOW assess
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assess:
+    runs-on: ubuntu-latest
+    strategy:
+      # Keep going if one environment fails (for example, its checks don't pass).
+      fail-fast: false
+      matrix:
+        asset: [staging, prod]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: xbow-engineering/xbow-actions/assess@v0.1
+        env:
+          STAGING_TESTER_PASSWORD: ${{ secrets.STAGING_TESTER_PASSWORD }}
+        with:
+          api-key: ${{ secrets.XBOW_API_KEY }}
+          # Create the asset on the first run.
+          create-if-missing: true
+          repository-upload: false
+          # Which entry under assets: in .xbow/config.yml.
+          asset: ${{ matrix.asset }}

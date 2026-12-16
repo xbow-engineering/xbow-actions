@@ -1,0 +1,46 @@
+name: XBOW assess and sync
+
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  assess:
+    runs-on: ubuntu-latest
+    # The wait timeout below plus room for checks and the sync.
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - id: assess
+        uses: xbow-engineering/xbow-actions/assess@v0.1
+        with:
+          api-key: ${{ secrets.XBOW_API_KEY }}
+          repository-upload: false
+          org-id: ${{ vars.XBOW_ORG_ID }}
+          asset: ${{ vars.XBOW_ASSET_ID }}
+          # Wait for the assessment. Billed runner minutes.
+          wait: true
+          # Settings that only live in config can be given inline; here, wait up to 90 minutes.
+          config: |
+            version: 1
+            assessment:
+              waitTimeout: 90
+
+      # Runs even if the assessment is still going, so earlier findings stay in sync.
+      - uses: xbow-engineering/xbow-actions/findings@v0.1
+        if: ${{ !cancelled() && steps.assess.outputs.asset-id != '' }}
+        with:
+          api-key: ${{ secrets.XBOW_API_KEY }}
+          org-id: ${{ vars.XBOW_ORG_ID }}
+          asset: ${{ steps.assess.outputs.asset-id }}
+          # New issues only for this assessment's findings.
+          assessment-id: ${{ steps.assess.outputs.assessment-id }}
+          assignees: octocat
