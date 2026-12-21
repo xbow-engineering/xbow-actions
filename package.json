@@ -1,0 +1,45 @@
+{
+  "name": "xbow-actions",
+  "version": "0.1.0",
+  "private": true,
+  "description": "XBOW GitHub Actions: assess, findings, verify-fix",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xbow-engineering/xbow-actions.git"
+  },
+  "type": "module",
+  "scripts": {
+    "generate:schema": "tsx scripts/generate-config-schema.ts",
+    "generate": "pnpm run generate:schema",
+    "check": "vp check",
+    "typecheck": "vp check --no-fmt --no-lint",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "test": "vp test",
+    "package": "vp pack",
+    "all": "pnpm run generate && pnpm run check && pnpm run test && pnpm run package",
+    "local": "tsx scripts/local.ts"
+  },
+  "dependencies": {
+    "@actions/core": "^3.0.1",
+    "@actions/github": "^9.1.1",
+    "@actions/http-client": "^4.0.1",
+    "@octokit/plugin-retry": "^8.1.1",
+    "@octokit/plugin-throttling": "^11.0.5",
+    "undici": "^8.14.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "msw": "^3.0.10",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite-plus": "1.10.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.29.0"
+}

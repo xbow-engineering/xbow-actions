@@ -1,0 +1,33 @@
+name: XBOW white-box assess
+
+on:
+  # Assess each release of the API service.
+  push:
+    branches: [main]
+    paths:
+      - "services/api/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One assessment at a time; later pushes wait rather than cancel.
+concurrency:
+  group: xbow-assess
+  cancel-in-progress: false
+
+jobs:
+  assess:
+    runs-on: ubuntu-latest
+    steps:
+      # A shallow checkout is enough: only the current commit is archived.
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: xbow-engineering/xbow-actions/assess@v0.1
+        with:
+          api-key: ${{ secrets.XBOW_API_KEY }}
+          # Create the asset on the first run.
+          create-if-missing: true
+          # An assessment already running on the asset is left alone.
+          on-existing: skip

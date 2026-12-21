@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/xbow-engineering/xbow-actions/v0.1/src/schemas/config.v1.schema.json
+version: 1
+organizationId: 00000000-0000-0000-0000-000000000000
+
+asset:
+  # Pin the asset so findings never depends on a name lookup.
+  id: 00000000-0000-0000-0000-000000000000
+
+findings:
+  # New issues only for these. Tracked issues follow every state change.
+  minSeverity: medium
+  states: [open, confirmed]
+  labels: [security]
+  # People, plus copilot to assign the Copilot coding agent.
+  assignees: [octocat, copilot]
+  maxIssuesPerRun: 10
+  # Placeholders: ${finding.*}, ${asset.*} and ${xbow.findingUrl}. Values are escaped.
+  titleTemplate: "[Security][${finding.severity}] ${finding.name}"

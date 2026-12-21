@@ -1,0 +1,21 @@
+name: XBOW verify fixes
+
+on:
+  # push (not pull_request) so it also works for pull requests from forks.
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: xbow-engineering/xbow-actions/verify-fix@v0.1
+        with:
+          api-key: ${{ secrets.XBOW_API_KEY }}
+          # Optional: only re-test findings for this asset.
+          asset: ${{ vars.XBOW_ASSET_ID }}

@@ -1,0 +1,84 @@
+name: "XBOW Findings"
+description: "Sync XBOW findings into GitHub Issues and assign people or a coding agent"
+author: "XBOW"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  api-key:
+    description: "XBOW API key (from a secret). Never accepted in the config file."
+    required: true
+  base-url:
+    description: "XBOW API base URL. Leave it at the default to use baseUrl from the config file, if set."
+    required: false
+    default: "https://console.xbow.com"
+  org-id:
+    description: "XBOW organization ID. Required unless organizationId is set in the config file."
+    required: false
+  config:
+    description: 'Config file path, inline YAML, or "none". Defaults to .xbow/config.yml (or .yaml) when present.'
+    required: false
+  asset:
+    description: "XBOW asset ID, asset name, or the key of an entry under `assets:` in the config file. Defaults to the config file's asset (or its only entry under `assets:`), or a name from the start URL's domain."
+    required: false
+  start-url:
+    description: "Start URL; the asset name defaults to its domain. Config key: startUrl"
+    required: false
+  github-token:
+    description: "Token for issues (needs issues: write)"
+    required: false
+    default: ${{ github.token }}
+  agent-token:
+    description: "User PAT (issues + pull requests write) used only to assign a coding agent. Required when assignees includes copilot."
+    required: false
+  create-issues:
+    description: "Create and update GitHub issues (default true). false only fills the matrix output. Config key: findings.createIssues"
+    required: false
+  assessment-id:
+    description: "Only create new issues for findings from this assessment (e.g. from the assess action's output)"
+    required: false
+  min-severity:
+    description: "Lowest severity that gets a new issue: critical, high, medium, low, informational (default medium). Config key: findings.minSeverity"
+    required: false
+  states:
+    description: "Finding states that get a new issue, comma separated (default open,confirmed). Config key: findings.states"
+    required: false
+  labels:
+    description: "Extra labels for new issues, comma separated. Config key: findings.labels"
+    required: false
+  assignees:
+    description: "Users to assign, plus copilot to assign the Copilot coding agent, comma separated. Config key: findings.assignees"
+    required: false
+  allow-public:
+    description: "Allow running on a public repository. Issues are then summary-only (no evidence or reproduction steps)."
+    required: false
+    default: "false"
+  max-issues-per-run:
+    description: "Most new issues to create per run, highest severity first (default 20). Config key: findings.maxIssuesPerRun"
+    required: false
+  trusted-authors:
+    description: "Extra issue authors to trust as created by this action, comma separated. Config key: findings.trustedAuthors"
+    required: false
+
+outputs:
+  created:
+    description: "Number of issues created"
+  updated:
+    description: "Number of issues updated"
+  closed:
+    description: "Number of issues closed because XBOW marked the finding fixed or invalid"
+  reopened:
+    description: "Number of issues reopened because the finding came back"
+  remaining:
+    description: "Findings that still need an issue (over max-issues-per-run)"
+  issues:
+    description: "JSON array of changed issues: { number, url, findingId, action }"
+  matrix:
+    description: "JSON array of findings to fix, for strategy.matrix: { id, name, severity, state, cwe, url, issue, branch, title, details }. Leaves out findings with an open pull request on their branch or a closed issue (needs pull-requests: read and issues: read). details is untrusted Markdown, at most about 60 KB."
+  count:
+    description: "Number of entries in matrix (use it to skip the matrix job when 0)"
+
+runs:
+  using: "node24"
+  main: "index.js"

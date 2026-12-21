@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/xbow-engineering/xbow-actions/v0.1/src/schemas/config.v1.schema.json
+# Required: the config format version.
+version: 1
+
+# Optional here; otherwise pass org-id to the action.
+organizationId: 00000000-0000-0000-0000-000000000000
+
+asset:
+  # Pin the asset once it exists (the first run prints its ID).
+  # id: 00000000-0000-0000-0000-000000000000
+  sku: standard-sku
+  startUrl: https://staging.example.com
+
+  # Be gentle with the target.
+  maxRequestsPerSecond: 20
+
+  # Sent with every request XBOW makes. Values can be a string or a list.
+  headers:
+    X-Scanner: xbow
+    X-Api-Key: ${STAGING_API_KEY}
+  # Only send custom and Authorization headers to allow-attack domains.
+  customHeaderDomains: attackable
+  authorizationHeaderDomains: attackable
+
+  # What XBOW may attack (allow-attack), only browse (allow-visit), or must avoid (deny).
+  dnsBoundaryRules:
+    - { filter: api.staging.example.com, action: allow-attack }
+    - { filter: "*.cdn.example.com", action: allow-visit }
+    - { filter: admin.staging.example.com, action: deny }
+  httpBoundaryRules:
+    - { filter: "https://staging.example.com/logout", type: prefix, action: deny }
+
+  # Only test during working hours (Monday to Friday, 09:00 to 17:00 London time).
+  approvedTimeWindows:
+    tz: Europe/London
+    entries:
+      - { startWeekday: 1, startTime: "09:00", endWeekday: 1, endTime: "17:00" }
+      - { startWeekday: 2, startTime: "09:00", endWeekday: 2, endTime: "17:00" }
+      - { startWeekday: 3, startTime: "09:00", endWeekday: 3, endTime: "17:00" }
+      - { startWeekday: 4, startTime: "09:00", endWeekday: 4, endTime: "17:00" }
+      - { startWeekday: 5, startTime: "09:00", endWeekday: 5, endTime: "17:00" }
+
+  # Accounts XBOW signs in with. Passwords come from the step's env.
+  credentials:
+    - name: Admin
+      type: username-password
+      username: admin@example.com
+      password: ${STAGING_ADMIN_PASSWORD}
+
+  assessment:
+    attackCredits: 120
+    # off, moderate or deep. Quote "off" so other YAML tools don't read it as false.
+    impactDemonstration: "off"

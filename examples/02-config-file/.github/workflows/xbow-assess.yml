@@ -1,0 +1,28 @@
+name: XBOW assess
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assess:
+    runs-on: ubuntu-latest
+    steps:
+      # The action reads .xbow/config.yml from the checkout.
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: xbow-engineering/xbow-actions/assess@v0.1
+        # Every ${NAME} in the config file must be mapped here.
+        env:
+          STAGING_API_KEY: ${{ secrets.STAGING_API_KEY }}
+          STAGING_ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
+        with:
+          api-key: ${{ secrets.XBOW_API_KEY }}
+          # Create the asset on the first run.
+          create-if-missing: true
+          repository-upload: false

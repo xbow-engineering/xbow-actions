@@ -1,0 +1,46 @@
+name: "XBOW Verify Fix"
+description: "Ask XBOW to re-test findings when their fix lands on the default branch"
+author: "XBOW"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  api-key:
+    description: "XBOW API key (from a secret). Never accepted in the config file."
+    required: true
+  base-url:
+    description: "XBOW API base URL. Leave it at the default to use baseUrl from the config file, if set."
+    required: false
+    default: "https://console.xbow.com"
+  org-id:
+    description: "XBOW organization ID. Only needed to look up an asset by name. Config key: organizationId"
+    required: false
+  config:
+    description: 'Config file path, inline YAML, or "none". Defaults to .xbow/config.yml (or .yaml) when present.'
+    required: false
+  asset:
+    description: "Only act on issues for this asset: an XBOW asset ID, asset name, or the key of an entry under `assets:` in the config file. Defaults to the config file's asset, if it has only one."
+    required: false
+  start-url:
+    description: "Only act on issues for the asset named after this URL's domain. Optional."
+    required: false
+  github-token:
+    description: "Token for issues and pull requests (needs issues: write, pull-requests: read, contents: read)"
+    required: false
+    default: ${{ github.token }}
+  trusted-authors:
+    description: "Extra issue authors to trust as created by the findings action, comma separated"
+    required: false
+
+outputs:
+  requested:
+    description: "Number of re-tests requested"
+  failed:
+    description: "Number of re-test requests XBOW refused or that errored"
+  findings:
+    description: "JSON array of { issue, findingId, assessmentId?, error? }"
+
+runs:
+  using: "node24"
+  main: "index.js"

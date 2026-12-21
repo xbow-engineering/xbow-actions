@@ -1,0 +1,3 @@
+# Committed bundle: collapsed in pull request diffs.
+dist/index.js linguist-generated=true
+src/schemas/*.json linguist-generated=true

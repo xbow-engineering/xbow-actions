@@ -1,0 +1,38 @@
+# Assess a web app every Monday, or on demand.
+name: XBOW assess
+
+on:
+  schedule:
+    - cron: "0 3 * * 1" # Mondays at 03:00 UTC
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "Start an assessment (false = only set up and check the asset)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  assess:
+    runs-on: ubuntu-latest
+    steps:
+      # Pin to a commit SHA.
+      - uses: xbow-engineering/xbow-actions/assess@v0.1
+        with:
+          api-key: ${{ secrets.XBOW_API_KEY }}
+          # Create the asset on the first run.
+          create-if-missing: true
+          repository-upload: false
+          org-id: ${{ vars.XBOW_ORG_ID }}
+          # Needed the first time, when the action creates the asset.
+          # Line 1 is where XBOW starts. Further lines (hostnames, globs or URLs) are
+          # added to the scope as DNS allow-attack rules.
+          start-url: |
+            https://staging.example.com
+            api.staging.example.com
+          # Start small while you try it out.
+          attack-credits: 40
+          # Scheduled runs have no inputs, so they default to starting an assessment.
+          start: ${{ github.event_name != 'workflow_dispatch' || inputs.start }}

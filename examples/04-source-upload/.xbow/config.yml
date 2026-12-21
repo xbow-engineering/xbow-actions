@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/xbow-engineering/xbow-actions/v0.1/src/schemas/config.v1.schema.json
+version: 1
+organizationId: 00000000-0000-0000-0000-000000000000
+
+asset:
+  sku: standard-sku
+  startUrl: https://api.staging.example.com
+  # Source code upload settings (inputs repository-upload, repository-path and
+  # repositories-keep override them).
+  repository:
+    upload: true
+    # Upload only this folder of the monorepo.
+    path: services/api
+    # Leave out large or sensitive committed files (git glob patterns, from the repository root).
+    exclude:
+      - "services/api/fixtures/**"
+      - "services/api/**/*.pem"
+    # The archive is refused above this size.
+    maxSizeMb: 200
+    # How many of this repository's uploads to keep in XBOW, including the one in use.
+    keep: 2
+  assessment:
+    # Uploaded separately as documentation.
+    documentation:
+      - services/api/openapi.yaml
